@@ -16,7 +16,6 @@ interface Comment {
 function HighlightedText({ text, query }: { text: string; query: string }) {
   if (!query.trim()) return <>{text}</>;
 
-  // escape regex special chars so user input doesn't break the regex
   const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(`(${escaped})`, 'gi');
   const parts = text.split(regex);
@@ -42,13 +41,14 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
   const [error, setError] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [hasFetched, setHasFetched] = useState(false);
+  const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const queryVersionRef = useRef(0);
 
-  // auto-focus the input when overlay opens, reset everything when it closes
+  // auto-focus when overlay opens, reset on close
   useEffect(() => {
     if (isOpen) {
       const t = setTimeout(() => inputRef.current?.focus(), 50);
@@ -57,10 +57,11 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
       setQuery('');
       setDebouncedQuery('');
       setActiveIndex(-1);
+      setSelectedComment(null);
     }
   }, [isOpen]);
 
-  // fetch all comments from jsonplaceholder once
+  // fetch all comments once
   useEffect(() => {
     if (!isOpen || hasFetched) return;
 
@@ -80,15 +81,15 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
         setLoading(false);
       })
       .catch(err => {
-        if (err.name === 'AbortError') return; // user closed overlay, ignore
-        setError(err.message || 'Failed to load comments. Please try again.');
+        if (err.name === 'AbortError') return;
+        setError(err.message || 'Failed to load comments.');
         setLoading(false);
       });
 
     return () => controller.abort();
   }, [isOpen, hasFetched]);
 
-  // debounce the query — wait 300ms after user stops typing
+  // debounce query by 300ms
   useEffect(() => {
     const timer = setTimeout(() => {
       queryVersionRef.current++;
@@ -97,7 +98,7 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
     return () => clearTimeout(timer);
   }, [query]);
 
-  // do the actual filtering client-side
+  // client-side filtering
   const getFilteredComments = useCallback(() => {
     if (!debouncedQuery.trim()) return [];
     const q = debouncedQuery.toLowerCase();
@@ -110,12 +111,13 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
 
   const results = getFilteredComments();
 
-  // reset which item is highlighted whenever the search changes
+  // reset highlight on new query
   useEffect(() => {
     setActiveIndex(-1);
+    setSelectedComment(null);
   }, [debouncedQuery]);
 
-  // keep the highlighted item scrolled into view
+  // scroll active item into view
   useEffect(() => {
     if (activeIndex < 0 || !listRef.current) return;
     const items = listRef.current.querySelectorAll('.search-result-item');
@@ -128,14 +130,17 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
     function onEsc(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        if (selectedComment) {
+          setSelectedComment(null);
+        } else {
+          onClose();
+        }
       }
     }
     document.addEventListener('keydown', onEsc);
     return () => document.removeEventListener('keydown', onEsc);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, selectedComment]);
 
-  // keyboard nav — arrows wrap around, enter selects
   function handleKeyDown(e: React.KeyboardEvent) {
     if (results.length === 0) return;
 
@@ -151,8 +156,7 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
       case 'Enter':
         e.preventDefault();
         if (activeIndex >= 0 && activeIndex < results.length) {
-          const comment = results[activeIndex];
-          alert(`Comment #${comment.id} by ${comment.email}:\n\n${comment.body}`);
+          setSelectedComment(results[activeIndex]);
         }
         break;
     }
@@ -161,6 +165,34 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
   if (!isOpen) return null;
 
   const noResults = debouncedQuery.trim() && results.length === 0 && !loading;
+
+  // detail panel for a selected comment — replaces the old alert()
+  if (selectedComment) {
+    return (
+      <div className="search-overlay" onClick={onClose}>
+        <div className="search-overlay__content search-overlay__detail" onClick={e => e.stopPropagation()}>
+          <div className="search-overlay__detail-header">
+            <button className="search-overlay__back" onClick={() => setSelectedComment(null)}>
+              ← Back to results
+            </button>
+            <kbd className="search-overlay__kbd">ESC</kbd>
+          </div>
+          <div className="search-overlay__detail-body">
+            <div className="search-overlay__detail-meta">
+              <span className="search-result-item__id">#{selectedComment.id}</span>
+              <span className="search-overlay__detail-email">{selectedComment.email}</span>
+            </div>
+            <h3 className="search-overlay__detail-title">{selectedComment.name}</h3>
+            <p className="search-overlay__detail-text">{selectedComment.body}</p>
+            <div className="search-overlay__detail-footer">
+              <span>Post #{selectedComment.postId}</span>
+              <span>Comment #{selectedComment.id}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="search-overlay" onClick={onClose}>
@@ -219,7 +251,7 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
                   key={comment.id}
                   className={`search-result-item ${idx === activeIndex ? 'search-result-item--active' : ''}`}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => alert(`Comment #${comment.id} by ${comment.email}:\n\n${comment.body}`)}
+                  onClick={() => setSelectedComment(comment)}
                   role="option"
                   aria-selected={idx === activeIndex}
                 >
@@ -241,7 +273,6 @@ export const SearchOverlay: React.FC<{ isOpen: boolean; onClose: () => void }> =
           </>
         )}
 
-        {/* idle state — show when there's no search query yet */}
         {!debouncedQuery.trim() && !loading && !error && (
           <div className="search-overlay__prompt">
             <span className="search-overlay__prompt-icon">💬</span>

@@ -6,6 +6,22 @@ import { useToast } from '../Toast/ToastContainer';
 import type { Activity } from '../../api/mockApi';
 import './ActivityFeed.css';
 
+// turns a date into "2 hours ago", "3 days ago" etc
+function timeAgo(date: Date): string {
+  const now = Date.now();
+  const then = date.getTime();
+  const seconds = Math.floor((now - then) / 1000);
+
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return date.toLocaleDateString();
+}
+
 export const ActivityFeed: React.FC = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
@@ -75,7 +91,9 @@ export const ActivityFeed: React.FC = () => {
             <div className="activity-feed__item-content">
               <strong>{activity.memberName}</strong>
               <span>{activity.action}</span>
-              <time>{new Date(activity.timestamp).toLocaleString()}</time>
+              <time title={activity.timestamp.toLocaleString()}>
+                {timeAgo(activity.timestamp)}
+              </time>
               <input
                 className="activity-feed__note"
                 type="text"

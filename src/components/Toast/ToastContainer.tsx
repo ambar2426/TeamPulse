@@ -15,16 +15,21 @@ const ToastContext = createContext<ToastContextValue>({ showToast: () => {} });
 
 export const useToast = () => useContext(ToastContext);
 
+const TOAST_ICONS = {
+  success: '✓',
+  error: '✕',
+  warning: '⚠',
+};
+
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  // persistent counter so IDs don't collide between renders
   const nextIdRef = useRef(0);
 
   const showToast = useCallback((message: string, type: 'success' | 'error' | 'warning' = 'success') => {
     const id = ++nextIdRef.current;
     setToasts(prev => [...prev, { id, message, type }]);
 
-    // auto-dismiss after 4s
+    // auto dismiss
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
     }, 4000);
@@ -35,17 +40,19 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {children}
       <div className="toast-container">
         {toasts.map(toast => (
-          <ToastItem key={toast.id} toast={toast} />
+          <div key={toast.id} className={`toast toast--${toast.type} toast--visible`}>
+            <span className="toast__icon">{TOAST_ICONS[toast.type]}</span>
+            <span className="toast__message">{toast.message}</span>
+            <button
+              className="toast__close"
+              onClick={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
+              aria-label="Dismiss"
+            >
+              ×
+            </button>
+          </div>
         ))}
       </div>
     </ToastContext.Provider>
-  );
-};
-
-const ToastItem: React.FC<{ toast: Toast }> = ({ toast }) => {
-  return (
-    <div className={`toast toast--${toast.type} toast--visible`}>
-      {toast.message}
-    </div>
   );
 };

@@ -50,3 +50,12 @@
 .member-grid__loading {
   color: var(--primary);
 }
+
+.member-grid__card-wrapper {
+  animation: fadeSlideUp 0.35s ease both;
+}
+
+.member-card--skeleton {
+  pointer-events: none;
+  opacity: 0.6;
+}

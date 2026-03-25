@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NotificationDropdown } from '../NotificationDropdown/NotificationDropdown';
 import { searchMembers } from '../../api/mockApi';
+import { useTheme } from '../../context/ThemeContext';
 import type { Member } from '../../api/mockApi';
 import './Header.css';
 
@@ -16,6 +17,7 @@ export const Header: React.FC<{ onNavigate: (page: string) => void }> = ({ onNav
   const [greeting, setGreeting] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [searchResults, setSearchResults] = useState<Member[]>([]);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     setGreeting(computeGreeting());
@@ -66,10 +68,22 @@ export const Header: React.FC<{ onNavigate: (page: string) => void }> = ({ onNav
         <button
           className="header__notification-btn"
           onClick={() => setShowNotifications(!showNotifications)}
+          aria-label="Notifications"
         >
           🔔
+          <span className="header__notif-badge">3</span>
         </button>
-        {showNotifications && <NotificationDropdown />}
+        {showNotifications && (
+          <NotificationDropdown onClose={() => setShowNotifications(false)} />
+        )}
+        <button
+          className="header__theme-toggle"
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+          title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+        >
+          {theme === 'light' ? '🌙' : '☀️'}
+        </button>
         <div className="header__avatar">JD</div>
       </div>
     </header>

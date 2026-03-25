@@ -152,6 +152,41 @@
   border-color: var(--border);
 }
 
+.header__notif-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  background: var(--error, #ef4444);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(239, 68, 68, 0.4);
+}
+
+.header__theme-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  font-size: 1rem;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1;
+}
+
+.header__theme-toggle:hover {
+  background: var(--bg);
+  border-color: var(--primary);
+}
+
 .header__avatar {
   width: 36px;
   height: 36px;

@@ -1,71 +1,131 @@
-# TeamPulse — Frontend Intern Assignment
+# TeamPulse
 
-A React + TypeScript team activity dashboard. Your job is to find and fix the bugs, then build a new feature.
+A React + TypeScript team management dashboard with real-time filters, activity tracking, and a searchable comments overlay.
+
+Built with **Vite**, **React 18**, and **TypeScript**.
+
+---
+
+## Features
+
+### Core Dashboard
+- **Stats overview** with animated counters (total, active, on leave)
+- **Member grid** with responsive columns and skeleton loading states
+- **Staggered card animations** when members load in
+- **Bookmark system** to keep track of important team members
+- **Member detail modal** with tag management
+- **Standup countdown timer** that ticks down to 9:00 AM daily
+
+### Filtering & Search
+- **Status filters** (Active, On Leave, Offline) via sidebar radio buttons
+- **Role dropdown** filter with all available roles
+- **Header search** with debounced member lookup
+- **Search Comments overlay** (Ctrl+K / ⌘K) — fetches from JSONPlaceholder API:
+  - Debounced input (300ms)
+  - Client-side filtering across name, email, and body
+  - Match highlighting using `<mark>` (no innerHTML)
+  - Keyboard navigation with arrow key wrapping
+  - Inline detail panel (no alerts)
+  - Loading, error, and empty states
+
+### Activity Feed
+- **Relative timestamps** ("2h ago", "3d ago") with full date on hover
+- **Sort** by newest/oldest
+- **Text filter** across member names and actions
+- **Batch role assignment** with proper async handling
+- **Per-item notes** field
+
+### UI/UX Polish
+- **Dark mode** toggle with persistent theme (localStorage)
+- **Notification dropdown** with unread badges and click-outside-to-close
+- **Toast notifications** with icons and dismiss buttons
+- **Skeleton loading** placeholders while data fetches
+- **Smooth transitions** throughout (CSS variables + transitions)
+- **Responsive layout** — adapts grid columns at 768px and 1024px breakpoints
+
+---
 
 ## Getting Started
 
-1. Install dependencies and run:
-
 ```bash
+# install dependencies
 npm install
+
+# start dev server
 npm run dev
 ```
 
-The app will open at `http://localhost:5173`. Poke around, open the browser console, resize the viewport, and start finding bugs.
+Opens at [http://localhost:5173](http://localhost:5173).
 
-2. Create your own private GitHub repository and push your work there — this is what you submit.
+---
 
-## Your Tasks
+## Project Structure
 
-1. **Find and fix bugs** — The app compiles and runs, but is riddled with bugs. Some are obvious; others are subtle. Some are connected — fixing one may reveal another. It's up to you to discover what's broken and how deep it goes.
-
-2. **Build the Search feature** — The "Search Comments" feature in the sidebar is a non-functional placeholder. Build it from scratch following the requirements on the assignment page.
-
-3. **Write a bug report** — Document each bug you find and fix.
-
-## Constraints
-
-- No external UI component libraries (no MUI, shadcn, Chakra, Radix)
-- No external utility libraries (no lodash, no react-window, no headless UI)
-- React, TypeScript, and standard browser/DOM APIs only
-- Raw CSS or CSS Modules for styling
-
-## Deliverables
-
-1. **GitHub repo link** — your own repo, created from this zip
-2. **Deployed link** — Vercel / Netlify / etc.
-3. **README.md** — choices, approach, trade-offs, and what you'd improve with more time
-4. **BUG_REPORT.md** — see format below
-5. **FEATURE_NOTES.md** — brief notes on your search implementation approach
-6. **Time log** — approximate hours spent (honor system)
-7. **Git commit history** — your first commit should be the original codebase unchanged. Each subsequent commit should correspond to one bug fix. Commit messages must describe the symptom you observed (e.g. "fix: timer freezes after first tick" not "fix bug 1").
-
-**Partial submissions are totally acceptable.** If you run out of time, submit what you have and note in README.md what's remaining and what you would do next.
-
-## BUG_REPORT.md Format
-
-Use this template for **each** bug you find. Copy it once per bug.
-
-```markdown
-## Bug N — [Short descriptive name]
-
-- **Exact error / console output:** (paste verbatim — e.g. "Uncaught TypeError: Cannot read properties of null (reading 'name')" — write "no console error" if it was a silent visual bug)
-- **Steps to reproduce:**
-  1. Open the app at localhost:5173
-  2. [exact element you clicked / action you took]
-  3. [what you observed]
-- **Viewport / device tested:** (e.g. 1280×800 desktop Chrome / 375px mobile)
-- **Symptom — what you saw:** (describe what was actually happening)
-- **Root cause — the why:** (explain the underlying JS/React/CSS reason, not just "it was wrong")
-- **Fix and why it works:**
-- **Connected to another bug?** yes/no — if yes, which one and what's the connection
+```
+src/
+├── api/
+│   ├── mockApi.ts          # simulated API with random delays
+│   └── mockData.ts         # seed data for members, activities, notifications
+├── components/
+│   ├── ActivityFeed/       # activity list with sorting, filtering, batch ops
+│   ├── Header/             # app header with search, greeting, theme toggle
+│   ├── MemberCard/         # individual member card (memoized)
+│   ├── MemberGrid/         # grid layout with skeleton loading
+│   ├── MemberModal/        # detail modal with tag management
+│   ├── NotificationDropdown/ # notification list with unread indicators
+│   ├── Search/             # comment search overlay (Ctrl+K)
+│   ├── Sidebar/            # navigation + filter controls
+│   ├── StatsCards/         # animated stat counters
+│   ├── Timer/              # standup countdown timer
+│   └── Toast/              # toast notification system
+├── context/
+│   ├── FilterContext.tsx   # filter state (status, role)
+│   └── ThemeContext.tsx    # dark/light theme toggle
+├── pages/
+│   ├── Dashboard.tsx       # main dashboard page
+│   └── ActivityPage.tsx    # activity feed page
+├── utils/
+│   ├── helpers.ts          # team display, notification handlers
+│   └── batchOperations.ts  # batch role assignment, bookmark toggling
+├── App.tsx                 # root layout with providers
+├── App.css
+├── index.css               # design tokens + dark mode variables
+└── main.tsx
 ```
 
-> We care about your **explanations** as much as your fixes. A correct fix with a wrong explanation scores less than a correct fix with a correct explanation.
+---
 
-## Stack
+## Tech Stack
 
-- React 18
-- TypeScript
-- Vite
-- Raw CSS (no Tailwind)
+- **React 18** with hooks (useState, useEffect, useRef, useCallback, useContext)
+- **TypeScript** for type safety
+- **Vite** for fast dev/build
+- **Vanilla CSS** with CSS custom properties (no Tailwind/CSS-in-JS)
+- **JSONPlaceholder API** for the comment search feature
+
+---
+
+## Bugs Fixed
+
+During development, identified and fixed 13 bugs across the codebase:
+
+| Category | Issue | Fix |
+|----------|-------|-----|
+| State | Filter context mutating state in-place | Functional updater with spread |
+| Closure | Timer using stale `timeLeft` in interval | `prev => prev - 1` pattern |
+| Dependencies | Object literal in useEffect deps → infinite loop | Primitive deps |
+| Memory | Event listeners not cleaned up (App, Dashboard) | Return cleanup functions |
+| Scoping | `var` in for-loop → wrong notification selected | Changed to `let` |
+| Null safety | `typeof null === 'object'` crash | Added null guard |
+| Async | `forEach(async)` not awaiting promises | `Promise.all` + `.map()` |
+| Mutation | Shallow copy still mutated tags array | Spread into new array |
+| Race condition | Search timer not cleared on re-type | Cleanup in useEffect |
+| DOM | Array index used as React key | `activity.id` as key |
+| State | Toast ID counter reset every render | `useRef` for persistence |
+| Data | Activity data doubled on remount | Direct `setActivities(data)` |
+
+---
+
+## License
+
+MIT
